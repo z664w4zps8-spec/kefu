@@ -1,0 +1,48 @@
+# ---- 密钥 / 环境 ----
+.env
+**/.env
+*.pem
+*.key
+!.env.example
+!**/.env.example
+
+# ---- Python ----
+python-impl/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ---- 运行时数据（每台机器/服务器各自保留）----
+python-impl/data/
+python-impl/vector_store/
+python-impl/*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+
+# ---- 前端 ----
+frontend-design/node_modules/
+frontend-design/dist/
+frontend-design/*.tsbuildinfo
+**/*.tsbuildinfo
+
+# ---- 日志 / 本地运行 ----
+logs/
+run/
+*.log
+.DS_Store
+
+# ---- 本地部署产物（不入库）----
+kefu-deploy*.zip
+screenshots/
+部署说明.md
+云服务器部署记录.md
+start.command
+stop.command
+
+# 本地发布记录，不入库
+/CHANGELOG.md

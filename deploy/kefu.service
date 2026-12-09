@@ -1,0 +1,17 @@
+# 仅当服务器使用 systemd 时使用：
+# cp /opt/kefu/deploy/kefu.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now kefu
+[Unit]
+Description=Kefu Multi-Agent API
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/kefu/python-impl
+EnvironmentFile=/opt/kefu/python-impl/.env
+ExecStart=/opt/kefu/python-impl/.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

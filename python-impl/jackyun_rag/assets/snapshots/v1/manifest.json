@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "release": "v1",
+  "files": {
+    "子块.jsonl": "bda49b395100bc2c41eab2f7ae495cc89daf63c45db3972291cbdc5dec1c4ac8",
+    "问答卡.jsonl": "96437321083a7bc0a8b66f358f95b372493b381bf3c92e5bf55f8718002c6a11",
+    "vectors/children.npz": "49d1a314807e26754121c45cdc156b6df22ee4f6fde1477fc8ab512a04c390d7",
+    "vectors/cards.npz": "7f0157441e911f555234ce0b5f16df04cda73b2d56df3e57471e3cc4fe3c48da",
+    "evidence_windows.npz": "0859f8c709147897c3799c1ca8d51622e14414a3e84c154bb0e7569f8f90b657"
+  },
+  "children": 486,
+  "cards": 46
+}

@@ -1,0 +1,4 @@
+# Optional local dense retrieval; the default lexical fallback does not need these.
+# The BGE-M3 model snapshot must be provisioned separately.
+sentence-transformers==6.3.0
+torch==2.15.0

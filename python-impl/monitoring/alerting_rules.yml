@@ -1,0 +1,147 @@
+# Prometheus 告警规则 — 智能客服多Agent系统
+# 配置到 Prometheus 的 rule_files 中
+
+groups:
+  # ── 服务可用性告警 ──
+  - name: service_availability
+    rules:
+      # 服务宕机
+      - alert: ServiceDown
+        expr: up{job="smart-cs-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "智能客服服务宕机"
+          description: "服务 {{ $labels.instance }} 已宕机超过 1 分钟"
+
+      # 5xx 错误率过高
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx 错误率超过 5%"
+          description: "当前错误率: {{ $value | humanizePercentage }}"
+
+      # 4xx 错误率异常
+      - alert: HighClientErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"4.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "4xx 错误率超过 30%"
+          description: "可能存在客户端调用异常或攻击"
+
+  # ── 延迟告警 ──
+  - name: latency
+    rules:
+      # API P95 延迟过高
+      - alert: HighAPILatency
+        expr: |
+          histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{handler=~"/api/chat.*"}[5m])) > 10
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "聊天接口 P95 延迟超过 10 秒"
+          description: "当前 P95: {{ $value }}s"
+
+      # Agent 处理延迟过高
+      - alert: HighAgentLatency
+        expr: |
+          rate(agent_latency_seconds_sum[5m]) / rate(agent_latency_seconds_count[5m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent {{ $labels.agent }} 平均处理延迟超过 5 秒"
+          description: "当前平均延迟: {{ $value }}s"
+
+  # ── 业务指标告警 ──
+  - name: business_metrics
+    rules:
+      # 合规拦截率异常升高
+      - alert: HighComplianceBlockRate
+        expr: |
+          rate(compliance_blocked_total[10m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "合规拦截频率异常升高"
+          description: "10 分钟内拦截 {{ $value }} 次，可能有人尝试绕过合规"
+
+      # LLM Token 消耗异常
+      - alert: HighTokenUsage
+        expr: |
+          rate(llm_tokens_total{type="total"}[5m]) > 10000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM Token 消耗速率异常"
+          description: "当前速率: {{ $value }} tokens/sec"
+
+      # 活跃会话数异常
+      - alert: TooManyActiveSessions
+        expr: active_sessions > 10000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "活跃会话数过多"
+          description: "当前活跃会话: {{ $value }}"
+
+  # ── MCP 工具告警 ──
+  - name: mcp_tools
+    rules:
+      # 工具调用失败率过高
+      - alert: HighToolFailureRate
+        expr: |
+          sum(rate(tool_calls_total{status="error"}[5m])) / sum(rate(tool_calls_total[5m])) > 0.2
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "MCP 工具调用失败率超过 20%"
+          description: "当前失败率: {{ $value | humanizePercentage }}"
+
+      # 工具调用延迟过高
+      - alert: HighToolLatency
+        expr: |
+          histogram_quantile(0.95, rate(tool_call_duration_seconds_bucket[5m])) > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MCP 工具 P95 延迟超过 3 秒"
+
+  # ── 资源告警 ──
+  - name: resource
+    rules:
+      # 内存使用率过高
+      - alert: HighMemoryUsage
+        expr: |
+          process_resident_memory_bytes{job="smart-cs-api"} > 2e9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "服务内存使用超过 2GB"
+          description: "当前内存: {{ $value | humanizeBytes }}"
+
+      # CPU 使用率过高
+      - alert: HighCPUUsage
+        expr: |
+          rate(process_cpu_seconds_total{job="smart-cs-api"}[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU 使用率超过 80%"
+          description: "当前 CPU: {{ $value | humanizePercentage }}"
